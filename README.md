@@ -89,7 +89,7 @@ npx eas-cli@latest init
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-Initial EAS setup associates the app with an EAS project and may update `app.json` with the project ID. The build requires signing credentials managed by EAS. Install and test the resulting APK on Android before claiming a packaged-build result.
+Initial EAS setup associates the app with an EAS project and may update `app.json` with the project ID. Before building, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as EAS environment variables for the `preview` environment (and `production` if building that profile); otherwise the installed app will open in backend setup mode. The URL and publishable key are client values, but keep them in EAS configuration rather than committing a local `.env`. The build also requires signing credentials managed by EAS. Install and test the resulting APK on Android before claiming a packaged-build result.
 
 ## Demonstration flow
 
