@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDeleteFood, useFood } from '../../hooks/useFoods';
+import { useFoodImage } from '../../hooks/useFoodImage';
 import { formatRemainingDays, getExpirationStatus } from '../../utils/expiration';
 
 export default function FoodDetailsScreen() {
@@ -10,6 +11,7 @@ export default function FoodDetailsScreen() {
   const query = useFood(id);
   const removeFood = useDeleteFood();
   const item = query.data;
+  const imageQuery = useFoodImage(item?.image_url ?? null);
 
   const handleDelete = () => {
     Alert.alert('Delete food item?', 'This will remove the item and its reminder.', [
@@ -38,8 +40,8 @@ export default function FoodDetailsScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Pressable onPress={() => router.back()}><Text style={styles.back}>← Back</Text></Pressable>
-        {item.image_url ? (
-          <Image source={{ uri: item.image_url }} style={styles.image} contentFit="cover" />
+        {imageQuery.data ? (
+          <Image source={{ uri: imageQuery.data }} style={styles.image} contentFit="cover" />
         ) : (
           <View style={[styles.image, styles.placeholder]}><Text style={styles.placeholderText}>EW</Text></View>
         )}

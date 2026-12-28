@@ -108,8 +108,8 @@ create trigger on_auth_user_created
   for each row execute procedure public.handle_new_user();
 
 insert into storage.buckets (id, name, public)
-values ('food-images', 'food-images', true)
-on conflict (id) do update set public = excluded.public;
+values ('food-images', 'food-images', false)
+on conflict (id) do update set public = false;
 
 create policy "food_images_upload_own"
   on storage.objects for insert
@@ -118,9 +118,12 @@ create policy "food_images_upload_own"
     and auth.uid()::text = (storage.foldername(name))[1]
   );
 
-create policy "food_images_read_public"
+create policy "food_images_read_own"
   on storage.objects for select
-  using (bucket_id = 'food-images');
+  using (
+    bucket_id = 'food-images'
+    and auth.uid()::text = (storage.foldername(name))[1]
+  );
 
 create policy "food_images_update_own"
   on storage.objects for update

@@ -1,10 +1,13 @@
+import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CATEGORIES, UNITS } from '../../../constants/categories';
 import { useFood, useUpdateFood } from '../../../hooks/useFoods';
+import { foodSchema } from '../../../schemas/foodSchema';
 import type { FoodCategory, FoodUnit } from '../../../types/food';
+import { localDateOnly, parseLocalDate } from '../../../utils/expiration';
 
 export default function EditFoodScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,6 +21,7 @@ export default function EditFoodScreen() {
   const [expirationDate, setExpirationDate] = useState('');
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
+  const [dateField, setDateField] = useState<'purchase_date' | 'expiration_date' | null>(null);
 
   useEffect(() => {
     if (!query.data) return;
@@ -33,23 +37,24 @@ export default function EditFoodScreen() {
   }, [query.data]);
 
   const handleSave = async () => {
-    const numericQuantity = Number(quantity);
-    if (!name.trim() || !Number.isFinite(numericQuantity) || numericQuantity <= 0) {
-      return Alert.alert('Check the form', 'Enter a name and a quantity greater than zero.');
+    const result = foodSchema.safeParse({
+      name,
+      category,
+      quantity,
+      unit,
+      purchase_date: purchaseDate,
+      expiration_date: expirationDate,
+      storage_location: location,
+      notes: notes.trim() || null,
+      image_url: query.data?.image_url,
+    });
+    if (!result.success) {
+      return Alert.alert('Check the form', result.error.issues[0]?.message ?? 'Review the entered values.');
     }
     try {
       await updateFood.mutateAsync({
         id,
-        input: {
-          name: name.trim(),
-          category,
-          quantity: numericQuantity,
-          unit,
-          purchase_date: purchaseDate,
-          expiration_date: expirationDate,
-          storage_location: location.trim(),
-          notes: notes.trim() || null,
-        },
+        input: result.data,
       });
       router.replace({ pathname: '/food/[id]', params: { id } });
     } catch (error) {
@@ -87,9 +92,28 @@ export default function EditFoodScreen() {
           ))}
         </View>
         <Text style={styles.label}>Purchase date</Text>
-        <TextInput value={purchaseDate} onChangeText={setPurchaseDate} style={styles.input} />
+        <Pressable onPress={() => setDateField('purchase_date')} style={styles.input}>
+          <Text style={styles.dateText}>{purchaseDate}</Text>
+        </Pressable>
         <Text style={styles.label}>Expiration date</Text>
-        <TextInput value={expirationDate} onChangeText={setExpirationDate} style={styles.input} />
+        <Pressable onPress={() => setDateField('expiration_date')} style={styles.input}>
+          <Text style={styles.dateText}>{expirationDate}</Text>
+        </Pressable>
+        {dateField ? (
+          <DateTimePicker
+            value={parseLocalDate(dateField === 'purchase_date' ? purchaseDate : expirationDate)}
+            mode="date"
+            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+            onChange={(event: DateTimePickerEvent, selectedDate?: Date) => {
+              if (event.type === 'set' && selectedDate) {
+                const value = localDateOnly(selectedDate);
+                if (dateField === 'purchase_date') setPurchaseDate(value);
+                else setExpirationDate(value);
+              }
+              setDateField(null);
+            }}
+          />
+        ) : null}
         <Text style={styles.label}>Storage location</Text>
         <TextInput value={location} onChangeText={setLocation} style={styles.input} />
         <Text style={styles.label}>Notes</Text>
@@ -111,6 +135,7 @@ const styles = StyleSheet.create({
   state: { color: '#68736C', textAlign: 'center', marginTop: 40 },
   label: { color: '#526157', fontSize: 12, fontWeight: '800', marginTop: 12, marginBottom: 7 },
   input: { minHeight: 50, borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 12, color: '#20382A' },
+  dateText: { color: '#20382A', fontSize: 14, paddingTop: 4 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   option: { borderRadius: 18, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 9 },
   optionActive: { backgroundColor: '#315F43' },

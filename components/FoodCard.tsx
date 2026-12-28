@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
+import { useFoodImage } from '../hooks/useFoodImage';
 import type { FoodItem } from '../types/food';
 import { formatRemainingDays, getExpirationStatus } from '../utils/expiration';
 
@@ -18,11 +19,12 @@ interface FoodCardProps {
 export const FoodCard = memo(function FoodCard({ item, onPress }: FoodCardProps) {
   const status = getExpirationStatus(item.expiration_date);
   const palette = statusStyles[status];
+  const imageQuery = useFoodImage(item.image_url);
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      {item.image_url ? (
-        <Image source={{ uri: item.image_url }} style={styles.image} contentFit="cover" />
+      {imageQuery.data ? (
+        <Image source={{ uri: imageQuery.data }} style={styles.image} contentFit="cover" />
       ) : (
         <View style={[styles.image, styles.imagePlaceholder]}>
           <Text style={styles.placeholderText}>EW</Text>

@@ -3,6 +3,7 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, Tex
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../hooks/useAuth';
+import { loginSchema } from '../../schemas/authSchema';
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
@@ -11,13 +12,14 @@ export default function LoginScreen() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleLogin = async () => {
-    if (!email.trim() || password.length < 6) {
-      Alert.alert('Check your details', 'Enter a valid email and a password with at least 6 characters.');
+    const result = loginSchema.safeParse({ email, password });
+    if (!result.success) {
+      Alert.alert('Check your details', result.error.issues[0]?.message ?? 'Review your email and password.');
       return;
     }
     setSubmitting(true);
     try {
-      await signIn(email.trim(), password);
+      await signIn(result.data.email, result.data.password);
       router.replace('/(tabs)');
     } catch (error) {
       Alert.alert('Login failed', error instanceof Error ? error.message : 'Please try again.');

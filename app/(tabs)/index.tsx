@@ -9,11 +9,13 @@ import { useFoods } from '../../hooks/useFoods';
 import { isSupabaseConfigured } from '../../services/supabase';
 import { CATEGORIES } from '../../constants/categories';
 import { getExpirationStatus } from '../../utils/expiration';
+import { usePantryStore } from '../../stores/pantryStore';
 
 export default function DashboardScreen() {
   const configured = isSupabaseConfigured;
   const foodsQuery = useFoods(configured);
   const foods = foodsQuery.data ?? [];
+  const setSelectedCategory = usePantryStore((state) => state.setSelectedCategory);
 
   const statistics = useMemo(() => ({
     total: foods.length,
@@ -82,7 +84,10 @@ export default function DashboardScreen() {
                 return (
                   <Pressable
                     key={category}
-                    onPress={() => router.push('/(tabs)/pantry')}
+                    onPress={() => {
+                      setSelectedCategory(category);
+                      router.push('/(tabs)/pantry');
+                    }}
                     style={styles.categoryChip}
                   >
                     <Text style={styles.categoryName}>{category}</Text>

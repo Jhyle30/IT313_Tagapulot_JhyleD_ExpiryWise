@@ -3,6 +3,7 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, Tex
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../hooks/useAuth';
+import { registerSchema } from '../../schemas/authSchema';
 
 export default function RegisterScreen() {
   const { signUp } = useAuth();
@@ -12,13 +13,14 @@ export default function RegisterScreen() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleRegister = async () => {
-    if (!fullName.trim() || !email.trim() || password.length < 6) {
-      Alert.alert('Check your details', 'Enter your name, a valid email, and a password of at least 6 characters.');
+    const result = registerSchema.safeParse({ fullName, email, password });
+    if (!result.success) {
+      Alert.alert('Check your details', result.error.issues[0]?.message ?? 'Review your registration details.');
       return;
     }
     setSubmitting(true);
     try {
-      await signUp(fullName.trim(), email.trim(), password);
+      await signUp(result.data.fullName, result.data.email, result.data.password);
       Alert.alert('Account created', 'Check your email if confirmation is required, then sign in.');
       router.replace('/(auth)/login');
     } catch (error) {

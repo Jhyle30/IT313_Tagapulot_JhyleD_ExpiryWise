@@ -5,17 +5,26 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "expirywise",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/expirywise-icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/expirywise-splash.png",
+      "imageWidth": 260,
+      "resizeMode": "contain",
+      "backgroundColor": "#F7F5ED"
+    },
     "ios": {
+      "bundleIdentifier": "com.expirywise.pantry",
       "supportsTablet": true
     },
     "android": {
+      "package": "com.expirywise.pantry",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#F7F5ED",
+        "foregroundImage": "./assets/expirywise-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -26,7 +35,31 @@
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow ExpiryWise to take photos of food items.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow ExpiryWise to select food photos from your gallery."
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/expirywise-splash.png",
+          "imageWidth": 260,
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F5ED"
+        }
+      ],
+      "@react-native-community/datetimepicker"
     ]
   }
 }

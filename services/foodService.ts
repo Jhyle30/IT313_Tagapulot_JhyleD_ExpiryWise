@@ -56,6 +56,22 @@ export async function updateFood(id: string, input: Partial<FoodInput>): Promise
 
 export async function deleteFood(id: string): Promise<void> {
   const client = requireSupabase();
+  const { data: item, error: lookupError } = await client
+    .from('food_items')
+    .select('image_url')
+    .eq('id', id)
+    .maybeSingle();
+  if (lookupError) throw lookupError;
+
   const { error } = await client.from('food_items').delete().eq('id', id);
   if (error) throw error;
+
+  if (item?.image_url) {
+    const { error: imageError } = await client.storage
+      .from('food-images')
+      .remove([item.image_url]);
+    if (imageError) {
+      throw new Error(`Food was deleted, but its photo could not be removed: ${imageError.message}`);
+    }
+  }
 }
