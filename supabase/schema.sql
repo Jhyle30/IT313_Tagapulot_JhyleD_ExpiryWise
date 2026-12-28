@@ -31,6 +31,10 @@ create table if not exists public.notification_settings (
   updated_at timestamptz not null default now()
 );
 
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.food_items to authenticated;
+grant select, insert, update, delete on public.notification_settings to authenticated;
+
 create index if not exists food_items_user_id_idx on public.food_items(user_id);
 create index if not exists food_items_expiration_date_idx on public.food_items(expiration_date);
 create index if not exists food_items_category_idx on public.food_items(category);
