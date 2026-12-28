@@ -101,6 +101,8 @@ Initial EAS setup associates the app with an EAS project and may update `app.jso
 6. Review Dashboard and Reports after inventory changes.
 7. Test denied camera/notification permission and confirm the app explains the next step.
 
+See [PRESENTATION_SCRIPT.md](./PRESENTATION_SCRIPT.md) for a timed video narration and [FINAL_CHECKLIST.md](./FINAL_CHECKLIST.md) for the rubric completion and remaining evidence checklist.
+
 ## Performance and known limits
 
 - Food cards are memoized; Pantry uses a virtualized `FlatList` with bounded rendering.
